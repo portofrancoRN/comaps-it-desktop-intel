@@ -51,18 +51,18 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
     addEntry("lat, lon", strings::to_string_dac(ll.m_lat, 7) + ", " + strings::to_string_dac(ll.m_lon, 7));
   }
 
-  addEntry("CountryId", info.GetCountryId());
+  addEntry("ID paese", info.GetCountryId());
 
   auto const & title = info.GetTitle();
   if (!title.empty())
-    addEntry("Title", title);
+    addEntry("Titolo", title);
 
   if (auto const & subTitle = info.GetSubtitle(); !subTitle.empty())
-    addEntry("Subtitle", subTitle);
+    addEntry("Sottotitolo", subTitle);
 
   if (auto const & featureReviews = info.GetReviews(); featureReviews.has_value())
   {
-    grid->addWidget(new QLabel(QString::fromStdString("Reviews")), row, 0);
+    grid->addWidget(new QLabel(QString::fromStdString("Recensioni")), row, 0);
     auto const & [averageRating, reviews] = featureReviews.value();
     auto * reviewLine = new QHBoxLayout();
     reviewLine->setSpacing(5);
@@ -79,8 +79,8 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
 
   if (auto const & reviewApp = reviews::GetReviewEditorApp(info); reviewApp.has_value())
   {
-    addEntry("Review App", reviewApp.value());
-    grid->addWidget(new QLabel(QString::fromStdString("Review URL")), row, 0);
+    addEntry("App recensioni", reviewApp.value());
+    grid->addWidget(new QLabel(QString::fromStdString("URL recensioni")), row, 0);
 
     auto * const urlLabel = new QLabel(this);
     urlLabel->setWordWrap(false);
@@ -110,35 +110,35 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
     row += 1;
   }
 
-  addEntry("Address", address.FormatAddress());
+  addEntry("Indirizzo", address.FormatAddress());
 
   if (info.IsBookmark())
   {
-    grid->addWidget(new QLabel("Bookmark"), row, 0);
+    grid->addWidget(new QLabel("Segnalibro"), row, 0);
     grid->addWidget(new QLabel("Yes"), row++, 1);
   }
 
   if (info.IsMyPosition())
   {
-    grid->addWidget(new QLabel("MyPosition"), row, 0);
+    grid->addWidget(new QLabel("La mia posizione"), row, 0);
     grid->addWidget(new QLabel("Yes"), row++, 1);
   }
 
   if (info.HasApiUrl())
   {
-    grid->addWidget(new QLabel("Api URL"), row, 0);
+    grid->addWidget(new QLabel("URL API"), row, 0);
     grid->addWidget(new QLabel(QString::fromStdString(info.GetApiUrl())), row++, 1);
   }
 
   if (info.IsFeature())
   {
-    addEntry("Feature ID", DebugPrint(info.GetID()));
-    addEntry("Raw Types", DebugPrint(info.GetTypes()));
+    addEntry("ID elemento", DebugPrint(info.GetID()));
+    addEntry("Tipi grezzi", DebugPrint(info.GetTypes()));
   }
 
   auto const layer = info.GetLayer();
   if (layer != feature::LAYER_EMPTY)
-    addEntry("Layer", std::to_string(layer));
+    addEntry("Livello", std::to_string(layer));
 
   using PropID = osm::MapObject::MetadataID;
 
@@ -152,7 +152,7 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
 
   if (auto const & reviews = info.GetReviews(); reviews.has_value())
   {
-    auto * reviewsButton = new QPushButton("Reviews");
+    auto * reviewsButton = new QPushButton("Recensioni");
     std::string content;
     for (auto const & [rating, opinion, author, date] : reviews.value().reviews)
     {
@@ -169,7 +169,7 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
 
   if (auto const & descr = info.GetWikiDescription(); !descr.empty())
   {
-    QPushButton * wikiButton = new QPushButton("Wiki Description");
+    QPushButton * wikiButton = new QPushButton("Descrizione Wiki");
     connect(wikiButton, &QAbstractButton::clicked, this, [this, descr, title]()
     {
       auto textDialog = TextDialog(this, QString::fromStdString(descr), QString::fromStdString("Wikipedia: " + title));
@@ -204,6 +204,6 @@ PlacePageDialogDeveloper::PlacePageDialogDeveloper(QWidget * parent, place_page:
   layout->addWidget(dbb);
   setLayout(layout);
 
-  auto const ppTitle = std::string("Place Page") + (info.IsBookmark() ? " (bookmarked)" : "");
+  auto const ppTitle = std::string("Scheda luogo") + (info.IsBookmark() ? " (nei preferiti)" : "");
   setWindowTitle(ppTitle.c_str());
 }

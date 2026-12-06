@@ -35,18 +35,18 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
 {
   QIcon icon(":/ui/logo.png");
   setWindowIcon(icon);
-  setWindowTitle(tr("Preferences"));
+  setWindowTitle("Preferenze");
 
   QButtonGroup * unitsGroup = new QButtonGroup(this);
-  QGroupBox * unitsRadioBox = new QGroupBox("System of measurement");
+  QGroupBox * unitsRadioBox = new QGroupBox("Sistema di misura");
   {
     QHBoxLayout * layout = new QHBoxLayout();
 
-    QRadioButton * radioButton = new QRadioButton("Metric");
+    QRadioButton * radioButton = new QRadioButton("Metrico");
     layout->addWidget(radioButton);
     unitsGroup->addButton(radioButton, static_cast<int>(Units::Metric));
 
-    radioButton = new QRadioButton("Imperial (foot)");
+    radioButton = new QRadioButton("Imperiale (piedi)");
     layout->addWidget(radioButton);
     unitsGroup->addButton(radioButton, static_cast<int>(Units::Imperial));
 
@@ -81,7 +81,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
 
   QHBoxLayout * fontScaleFactorBox = new QHBoxLayout();
   {
-    QLabel * fontScaleFactorLabel = new QLabel("Text size on map");
+    QLabel * fontScaleFactorLabel = new QLabel("Dimensione testo sulla mappa");
     QSlider * fontScaleFactorSlider = new QSlider(Qt::Horizontal);
 
     fontScaleFactorSlider->setMinimum(100);
@@ -98,7 +98,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     fontScaleFactorBox->addWidget(fontScaleFactorSlider);
   }
 
-  QCheckBox * transliterationCheckBox = new QCheckBox("Transliterate to Latin");
+  QCheckBox * transliterationCheckBox = new QCheckBox("Traslittera in caratteri latini");
   {
     transliterationCheckBox->setChecked(framework.LoadTransliteration());
     connect(transliterationCheckBox, &QCheckBox::stateChanged, [&framework](int i)
@@ -109,7 +109,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QCheckBox * developerModeCheckBox = new QCheckBox("Developer Mode");
+  QCheckBox * developerModeCheckBox = new QCheckBox("Modalità sviluppatore");
   {
     bool developerMode;
     if (settings::Get(settings::kDeveloperMode, developerMode) && developerMode)
@@ -118,7 +118,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
             [](int i) { settings::Set(settings::kDeveloperMode, static_cast<bool>(i)); });
   }
 
-  QLabel * mapLanguageLabel = new QLabel("Map Language");
+  QLabel * mapLanguageLabel = new QLabel("Lingua mappa");
   QComboBox * mapLanguageComboBox = new QComboBox();
   {
     // The property maxVisibleItems is ignored for non-editable comboboxes in styles that
@@ -136,9 +136,9 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
 
     QStringList languagesList = QStringList();
     std::vector<size_t> sortedIndices;
-    languagesList << QString::fromStdString("Auto");
+    languagesList << QString::fromStdString("Automatica");
     sortedIndices.push_back(0);
-    languagesList << QString::fromStdString("Local Language");
+    languagesList << QString::fromStdString("Lingua locale");
     sortedIndices.push_back(1);
     for (auto const & pair : languageNameIndexPairs)
     {
@@ -152,9 +152,9 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     if (mapLanguageCode.has_value())
       languageIndex = localisation::ConvertLanguageCodeToLanguageIndex(mapLanguageCode.value());
     if (languageIndex == localisation::kUnsupportedLanguageIndex)
-      mapLanguageComboBox->setCurrentText(QString::fromStdString("Auto"));
+      mapLanguageComboBox->setCurrentText(QString::fromStdString("Automatica"));
     else if (languageIndex == localisation::kDefaultNameIndex)
-      mapLanguageComboBox->setCurrentText(QString::fromStdString("Local Language"));
+      mapLanguageComboBox->setCurrentText(QString::fromStdString("Lingua locale"));
     else
       mapLanguageComboBox->setCurrentText(QString::fromStdString(localisation::GetLanguageNameByLanguageIndex(languageIndex)));
 
@@ -168,7 +168,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QLabel * alternativeMapLanguageHandlingLabel = new QLabel("Alternative Map Language");
+  QLabel * alternativeMapLanguageHandlingLabel = new QLabel("Lingua alternativa della mappa");
   QComboBox * alternativeMapLanguageHandlingComboBox = new QComboBox();
   {
     // The property maxVisibleItems is ignored for non-editable comboboxes in styles that
@@ -181,9 +181,9 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     std::vector<size_t> sortedIndices;
     languagesList << QString::fromStdString("Don't use alternatives");
     sortedIndices.push_back(0);
-    languagesList << QString::fromStdString("Use in system order");
+    languagesList << QString::fromStdString("Usa nell'ordine di sistema");
     sortedIndices.push_back(1);
-    languagesList << QString::fromStdString("Prefer and only use where native");
+    languagesList << QString::fromStdString("Preferisci e usa solo se nativa");
     sortedIndices.push_back(1);
     alternativeMapLanguageHandlingComboBox->addItems(languagesList);
 
@@ -193,7 +193,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QCheckBox * showBookmarkLabelsCheckBox = new QCheckBox("Show names of favorites on map");
+  QCheckBox * showBookmarkLabelsCheckBox = new QCheckBox("Mostra nomi dei preferiti sulla mappa");
   {
     showBookmarkLabelsCheckBox->setChecked(Framework::GetShowBookmarkLabels());
 
@@ -202,16 +202,16 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
   }
 
   QButtonGroup * mapAppearanceGroup = new QButtonGroup(this);
-  QGroupBox * mapAppearanceRadioBox = new QGroupBox("Map Appearance");
+  QGroupBox * mapAppearanceRadioBox = new QGroupBox("Aspetto mappa");
   {
     using namespace style_utils;
     QHBoxLayout * layout = new QHBoxLayout();
 
-    QRadioButton * radioButton = new QRadioButton("Light");
+    QRadioButton * radioButton = new QRadioButton("Chiaro");
     layout->addWidget(radioButton);
     mapAppearanceGroup->addButton(radioButton, static_cast<int>(MapAppearance::Light));
 
-    radioButton = new QRadioButton("Dark");
+    radioButton = new QRadioButton("Scuro");
     layout->addWidget(radioButton);
     mapAppearanceGroup->addButton(radioButton, static_cast<int>(MapAppearance::Dark));
 
@@ -226,7 +226,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
   }
 
 #ifdef BUILD_DESIGNER
-  QCheckBox * indexRegenCheckBox = new QCheckBox("Enable auto regeneration of geometry index");
+  QCheckBox * indexRegenCheckBox = new QCheckBox("Abilita rigenerazione automatica dell'indice geometrico");
   {
     bool enabled = false;
     if (!settings::Get(kEnabledAutoRegenGeomIndex, enabled))
@@ -239,7 +239,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
 
   QHBoxLayout * bottomLayout = new QHBoxLayout();
   {
-    QPushButton * closeButton = new QPushButton(tr("Close"));
+    QPushButton * closeButton = new QPushButton(tr("Chiudi"));
     closeButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     closeButton->setDefault(true);
     connect(closeButton, &QAbstractButton::clicked, [this]() { done(0); });

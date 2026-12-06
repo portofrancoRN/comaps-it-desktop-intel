@@ -11,7 +11,7 @@ TextDialog::TextDialog(QWidget * parent, QString const & htmlOrText, QString con
   textEdit->setReadOnly(true);
   textEdit->setHtml(htmlOrText);
 
-  auto * closeButton = new QPushButton("Close");
+  auto * closeButton = new QPushButton("Chiudi");
   closeButton->setDefault(true);
   connect(closeButton, &QAbstractButton::clicked, this, &TextDialog::OnClose);
 

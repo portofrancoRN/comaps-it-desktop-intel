@@ -23,7 +23,7 @@
 constexpr char const * kStreetObjectName = "addr:street";
 constexpr char const * kHouseNumberObjectName = "addr:housenumber";
 constexpr char const * kPostcodeObjectName = "addr:postcode";
-constexpr char const * kInternetObjectName = "internet_access";
+constexpr char const * kInternetObjectName = "Internet (internet_access)";
 
 EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDialog(parent), m_feature(emo)
 {
@@ -33,7 +33,7 @@ EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDi
   // Coordinates.
   {
     ms::LatLon const ll = emo.GetLatLon();
-    grid->addWidget(new QLabel("Latitude/Longitude:"), row, 0);
+    grid->addWidget(new QLabel("Latitudine/Longitudine:"), row, 0);
     QHBoxLayout * coords = new QHBoxLayout();
     coords->addWidget(new QLabel(
         QString::fromStdString(strings::to_string_dac(ll.m_lat, 7) + " " + strings::to_string_dac(ll.m_lon, 7))));
@@ -42,7 +42,7 @@ EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDi
 
   // Feature types.
   {
-    grid->addWidget(new QLabel("Type:"), row, 0);
+    grid->addWidget(new QLabel("Tipo:"), row, 0);
 
     std::string const raw = DebugPrint(m_feature.GetTypes());
     QLabel * label = new QLabel(QString::fromStdString(raw));
@@ -53,7 +53,7 @@ EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDi
   // Names.
   if (emo.IsNameEditable())
   {
-    grid->addWidget(new QLabel(QString("Name:")), row, 0);
+    grid->addWidget(new QLabel(QString("Nome:")), row, 0);
 
     QGridLayout * namesGrid = new QGridLayout();
     int namesRow = 0;
@@ -145,7 +145,7 @@ EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDi
     connect(buttonBox, &QDialogButtonBox::accepted, this, &EditorDialog::OnSave);
     connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
     // Delete button should send custom int return value from dialog.
-    QPushButton * deletePOIButton = new QPushButton("Delete POI");
+    QPushButton * deletePOIButton = new QPushButton("Elimina POI");
     QSignalMapper * signalMapper = new QSignalMapper();
     connect(deletePOIButton, SIGNAL(clicked()), signalMapper, SLOT(map()));
     signalMapper->setMapping(deletePOIButton, QDialogButtonBox::DestructiveRole);
@@ -155,7 +155,7 @@ EditorDialog::EditorDialog(QWidget * parent, osm::EditableMapObject & emo) : QDi
   }
 
   setLayout(grid);
-  setWindowTitle("OSM Editor");
+  setWindowTitle("Editor OSM");
 }
 
 void EditorDialog::OnSave()

@@ -11,7 +11,7 @@ namespace qt
 {
 MwmsBordersSelection::MwmsBordersSelection(QWidget * parent) : QDialog(parent)
 {
-  setWindowTitle("Mwms borders selection settings");
+  setWindowTitle("Impostazioni selezione confini MWM");
 
   auto * grid = new QGridLayout;
   grid->addWidget(CreateSourceChoosingGroup(), 0, 0);
@@ -79,8 +79,8 @@ QGroupBox * MwmsBordersSelection::CreateSourceChoosingGroup()
 {
   auto * groupBox = new QGroupBox();
 
-  m_radioBordersFromPackedPolygon = new QRadioButton(tr("Get borders from packed_polygon.bin"));
-  m_radioBordersFromData = new QRadioButton(tr("Get borders from *.poly files"));
+  m_radioBordersFromPackedPolygon = new QRadioButton(tr("Leggi confini da packed_polygon.bin"));
+  m_radioBordersFromData = new QRadioButton(tr("Leggi confini da file *.poly"));
 
   m_radioBordersFromPackedPolygon->setChecked(true);
 
@@ -97,9 +97,9 @@ QGroupBox * MwmsBordersSelection::CreateViewTypeGroup()
 {
   auto * groupBox = new QGroupBox();
 
-  m_radioWithPoints = new QRadioButton(tr("Show borders with vertices"));
-  m_radioJustBorders = new QRadioButton(tr("Show just borders"));
-  m_radioBoundingBox = new QRadioButton(tr("Show bounding box"));
+  m_radioWithPoints = new QRadioButton(tr("Mostra confini con vertici"));
+  m_radioJustBorders = new QRadioButton(tr("Mostra solo confini"));
+  m_radioBoundingBox = new QRadioButton(tr("Mostra riquadro di delimitazione"));
 
   m_radioWithPoints->setChecked(true);
 

@@ -89,17 +89,17 @@ UpdateDialog::UpdateDialog(QWidget * parent, Framework & framework)
   setWindowModality(Qt::WindowModal);
 
   m_pCheckUpdatesLabel = new QLabel();
-  m_pCheckUpdatesButton = new QPushButton(QObject::tr("Check for updates"), this);
+  m_pCheckUpdatesButton = new QPushButton(QObject::tr("Controlla aggiornamenti"), this);
   connect(m_pCheckUpdatesButton, &QAbstractButton::clicked, this, &UpdateDialog::OnCheckUpdatesClick);
 
-  QPushButton * closeButton = new QPushButton(QObject::tr("Close"), this);
+  QPushButton * closeButton = new QPushButton(QObject::tr("Chiudi"), this);
   closeButton->setDefault(true);
   connect(closeButton, &QAbstractButton::clicked, this, &UpdateDialog::OnCloseClick);
 
   m_tree = new QTreeWidget(this);
   m_tree->setColumnCount(KNumberOfColumns);
   QStringList columnLabels;
-  columnLabels << tr("Country") << tr("Status") << tr("Size") << tr("Matched by") << tr("Rank");
+  columnLabels << tr("Paese") << tr("Stato") << tr("Dimensione") << tr("Corrispondenza") << tr("Rango");
   m_tree->setHeaderLabels(columnLabels);
 
   m_tree->setColumnHidden(KColumnIndexPositionInRanking, true);
@@ -117,12 +117,12 @@ UpdateDialog::UpdateDialog(QWidget * parent, Framework & framework)
   horizontalLayout->addWidget(m_pCheckUpdatesButton);
   horizontalLayout->addWidget(closeButton);
 
-  QLabel * localeLabel = new QLabel(tr("locale:"));
+  QLabel * localeLabel = new QLabel(tr("lingua:"));
   QLineEdit * localeEdit = new QLineEdit(this);
   localeEdit->setText(m_locale.c_str());
   connect(localeEdit, &QLineEdit::textChanged, this, &UpdateDialog::OnLocaleTextChanged);
 
-  QLabel * queryLabel = new QLabel(tr("search query:"));
+  QLabel * queryLabel = new QLabel(tr("cerca:"));
   QLineEdit * queryEdit = new QLineEdit(this);
   connect(queryEdit, &QLineEdit::textChanged, this, &UpdateDialog::OnQueryTextChanged);
 
@@ -181,7 +181,7 @@ void UpdateDialog::OnItemClick(QTreeWidgetItem * item, int column)
     ask.setText(tr("Do you want to update or delete %1?").arg(countryId.c_str()));
     QPushButton * const btnUpdate = ask.addButton(tr("Update"), QMessageBox::ActionRole);
     QPushButton * const btnDelete = ask.addButton(tr("Delete"), QMessageBox::ActionRole);
-    QPushButton * const btnCancel = ask.addButton(tr("Cancel"), QMessageBox::NoRole);
+    QPushButton * const btnCancel = ask.addButton(tr("Annulla"), QMessageBox::NoRole);
     UNUSED_VALUE(btnCancel);
 
     ask.exec();
@@ -205,7 +205,7 @@ void UpdateDialog::OnItemClick(QTreeWidgetItem * item, int column)
     ask.setIcon(QMessageBox::Question);
     ask.setText(tr("Do you want to delete %1?").arg(countryId.c_str()));
     QPushButton * const btnDelete = ask.addButton(tr("Delete"), QMessageBox::ActionRole);
-    QPushButton * const btnCancel = ask.addButton(tr("Cancel"), QMessageBox::NoRole);
+    QPushButton * const btnCancel = ask.addButton(tr("Annulla"), QMessageBox::NoRole);
     UNUSED_VALUE(btnCancel);
 
     ask.exec();
@@ -230,7 +230,7 @@ void UpdateDialog::OnItemClick(QTreeWidgetItem * item, int column)
     ask.setText(tr("Do you want to download or delete %1?").arg(countryId.c_str()));
     QPushButton * const btnDownload = ask.addButton(tr("Download"), QMessageBox::ActionRole);
     QPushButton * const btnDelete = ask.addButton(tr("Delete"), QMessageBox::ActionRole);
-    QPushButton * const btnCancel = ask.addButton(tr("Cancel"), QMessageBox::NoRole);
+    QPushButton * const btnCancel = ask.addButton(tr("Annulla"), QMessageBox::NoRole);
     UNUSED_VALUE(btnCancel);
 
     ask.exec();
@@ -275,7 +275,7 @@ void UpdateDialog::OnCheckUpdatesClick()
       txt = tr("Map updates available!");
       RefillTree();
       break;
-    case storage::CheckUpdatesStatus::NoUpdate: txt = tr("No updates available"); break;
+    case storage::CheckUpdatesStatus::NoUpdate: txt = tr("Nessun aggiornamento disponibile"); break;
     case storage::CheckUpdatesStatus::EOL:
       txt = tr("No more map updates for this app version. Please update the app!");
       break;
@@ -284,7 +284,7 @@ void UpdateDialog::OnCheckUpdatesClick()
     }
     m_pCheckUpdatesLabel->setText(txt);
 
-    m_pCheckUpdatesButton->setText(tr("Check for updates"));
+    m_pCheckUpdatesButton->setText(tr("Controlla aggiornamenti"));
     m_pCheckUpdatesButton->setEnabled(true);
   };
   GetStorage().SetCheckUpdatesListener(callback);
@@ -466,22 +466,22 @@ void UpdateDialog::UpdateRowWithCountryInfo(QTreeWidgetItem * item, CountryId co
   {
   case NodeStatus::NotDownloaded:
     ASSERT(size.second > 0, (countryId));
-    statusString = tr("Click to download");
+    statusString = tr("Clicca per scaricare");
     rowColor = COLOR_NOTDOWNLOADED;
     break;
 
   case NodeStatus::OnDisk:
-    statusString = tr("Installed (click to delete)");
+    statusString = tr("Installata (clicca per eliminare)");
     rowColor = COLOR_ONDISK;
     break;
 
   case NodeStatus::Partly:
-    statusString = tr("Partially installed (click to install or delete)");
+    statusString = tr("Parzialmente installata (clicca per installare o eliminare)");
     rowColor = COLOR_ONDISK;
     break;
 
   case NodeStatus::OnDiskOutOfDate:
-    statusString = tr("Out of date (click to update or delete)");
+    statusString = tr("Non aggiornata (clicca per aggiornare o eliminare)");
     rowColor = COLOR_OUTOFDATE;
     break;
 

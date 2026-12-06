@@ -166,7 +166,7 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
     };
 
     if (info.IsBookmark())
-      addEntry("Bookmark", "Yes");
+      addEntry("Segnalibro", "Sì");
 
     // Wikipedia fragment
     if (auto const & wikipedia = info.GetMetadata(feature::Metadata::EType::FMD_WIKIPEDIA); !wikipedia.empty())
@@ -189,7 +189,7 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
       data->addWidget(value, row++, 0, 1, 2);
 
-      QPushButton * wikiButton = new QPushButton("More...", value);
+      QPushButton * wikiButton = new QPushButton("Altro...", value);
       wikiButton->setAutoDefault(false);
       connect(wikiButton, &QAbstractButton::clicked, this, [this, description, title]()
       {
@@ -203,15 +203,15 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
     // Opening hours fragment
     if (auto openingHours = info.GetOpeningHours(); !openingHours.empty())
-      addEntry("Opening hours", std::string(openingHours));
+      addEntry("Orari di apertura", std::string(openingHours));
 
     // Cuisine fragment
     if (auto cuisines = info.FormatCuisines(); !cuisines.empty())
-      addEntry("Cuisine", cuisines);
+      addEntry("Cucina", cuisines);
 
     // Capacity fragment
     if (auto capacity = info.GetCapacity(); !capacity.empty())
-      addEntry("Capacity", capacity);
+      addEntry("Capienza", capacity);
 
     // Sockets fragment
     if (auto sockets = info.GetChargeSockets(); !sockets.empty())
@@ -226,12 +226,12 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
           oss << " × " << s.count;
         oss << "\n";
       }
-      addEntry("Charging sockets", oss.str());
+      addEntry("Prese di ricarica", oss.str());
     }
 
     // Second-hand fragment
     if (auto secondHand = info.GetSecondHand(); !secondHand.empty())
-      addEntry("Second-hand", secondHand == "second_hand-yes" ? "Yes" : "Only");
+      addEntry("Usato", secondHand == "second_hand-yes" ? "Sì" : "Solo usato");
 
     // Entrance fragment
     // TODO
@@ -239,7 +239,7 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
     // Phone fragment
     if (auto phoneNumber = info.GetMetadata(feature::Metadata::EType::FMD_PHONE_NUMBER); !phoneNumber.empty())
     {
-      data->addWidget(new QLabel("Phone"), row, 0);
+      data->addWidget(new QLabel("Telefono"), row, 0);
 
       QLabel * value = new QLabel(QString::fromStdString("<a href='tel:" + std::string(phoneNumber) + "'>" +
                                                          std::string(phoneNumber) + "</a>"));
@@ -250,15 +250,15 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
     // Operator fragment
     if (auto operatorName = info.GetMetadata(feature::Metadata::EType::FMD_OPERATOR); !operatorName.empty())
-      addEntry("Operator", std::string(operatorName));
+      addEntry("Gestore", std::string(operatorName));
 
     // Wifi fragment
     if (info.HasWifi())
-      addEntry("Wi-Fi", "Yes");
+      addEntry("Wi-Fi", "Sì");
 
     // Links fragment
     if (auto website = info.GetMetadata(feature::Metadata::EType::FMD_WEBSITE); !website.empty())
-      addEntry("Website", std::string(website), true);
+      addEntry("Sito web", std::string(website), true);
 
     if (auto email = info.GetMetadata(feature::Metadata::EType::FMD_EMAIL); !email.empty())
     {
@@ -313,7 +313,7 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
     if (auto panoramax = info.GetMetadata(feature::Metadata::EType::FMD_PANORAMAX); !panoramax.empty())
     {
-      data->addWidget(new QLabel("Panoramax Picture"), row, 0);
+      data->addWidget(new QLabel("Foto Panoramax"), row, 0);
 
       QLabel * value = new QLabel(QString::fromStdString(
           "<a href='https://api.panoramax.xyz/?pic=" + std::string(panoramax) + "'>Panoramax Image</a>"));
@@ -325,17 +325,17 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
     // Level fragment
     if (auto level = info.GetMetadata(feature::Metadata::EType::FMD_LEVEL); !level.empty())
-      addEntry("Level", std::string(level));
+      addEntry("Piano", std::string(level));
 
     // ATM fragment
     if (info.HasAtm())
-      addEntry("ATM", "Yes");
+      addEntry("Bancomat", "Sì");
 
     // Latlon fragment
 
     {
       ms::LatLon const ll = info.GetLatLon();
-      addEntry("Coordinates", strings::to_string_dac(ll.m_lat, 7) + ", " + strings::to_string_dac(ll.m_lon, 7));
+      addEntry("Coordinate", strings::to_string_dac(ll.m_lat, 7) + ", " + strings::to_string_dac(ll.m_lon, 7));
     }
 
     data->setColumnStretch(0, 0);
@@ -359,6 +359,6 @@ PlacePageDialogUser::PlacePageDialogUser(QWidget * parent, place_page::Info cons
 
   setLayout(layout);
 
-  auto const ppTitle = std::string("Place Page") + (info.IsBookmark() ? " (bookmarked)" : "");
+  auto const ppTitle = std::string("Scheda luogo") + (info.IsBookmark() ? " (nei preferiti)" : "");
   setWindowTitle(ppTitle.c_str());
 }

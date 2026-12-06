@@ -98,7 +98,7 @@ void RoutingSettings::LoadSession(Framework & framework)
 
 RoutingSettings::RoutingSettings(QWidget * parent, Framework & framework) : QDialog(parent), m_framework(framework)
 {
-  setWindowTitle("Routing settings");
+  setWindowTitle("Impostazioni percorso");
   QVBoxLayout * layout = new QVBoxLayout(this);
 
   {
@@ -120,29 +120,29 @@ RoutingSettings::RoutingSettings(QWidget * parent, Framework & framework) : QDia
       lineEdit->setText(defaultText.c_str());
       form->addRow(title, lineEdit);
     };
-    addCoordLine("Start coords (lat, lon)", true);
-    addCoordLine("Finish coords (lat, lon)", false);
+    addCoordLine("Coordinate partenza (lat, lon)", true);
+    addCoordLine("Coordinate arrivo (lat, lon)", false);
 
     using namespace routing;
     m_routerType = new QComboBox(frame);
-    m_routerType->insertItem(static_cast<int>(RouterType::Vehicle), "car");
-    m_routerType->insertItem(static_cast<int>(RouterType::Pedestrian), "pedestrian");
-    m_routerType->insertItem(static_cast<int>(RouterType::Bicycle), "bicycle");
-    m_routerType->insertItem(static_cast<int>(RouterType::Transit), "transit");
-    m_routerType->insertItem(static_cast<int>(RouterType::Ruler), "ruler");
-    form->addRow("Choose router:", m_routerType);
+    m_routerType->insertItem(static_cast<int>(RouterType::Vehicle), "Auto");
+    m_routerType->insertItem(static_cast<int>(RouterType::Pedestrian), "A piedi");
+    m_routerType->insertItem(static_cast<int>(RouterType::Bicycle), "Bicicletta");
+    m_routerType->insertItem(static_cast<int>(RouterType::Transit), "Trasporto pubblico");
+    m_routerType->insertItem(static_cast<int>(RouterType::Ruler), "Righello");
+    form->addRow("Scegli router:", m_routerType);
 
     m_showTurnsCheckbox = new QCheckBox({}, frame);
-    form->addRow("Show turns:", m_showTurnsCheckbox);
+    form->addRow("Mostra svolte:", m_showTurnsCheckbox);
 
     m_useDebugGuideCheckbox = new QCheckBox({}, frame);
-    form->addRow("Use debug guide track:", m_useDebugGuideCheckbox);
+    form->addRow("Usa traccia guida di debug:", m_useDebugGuideCheckbox);
 
     layout->addWidget(frame);
   }
 
   {
-    m_saveSessionCheckbox = new QCheckBox("Save these settings for the next app session", this);
+    m_saveSessionCheckbox = new QCheckBox("Salva queste impostazioni per la prossima sessione", this);
     layout->addWidget(m_saveSessionCheckbox);
   }
 
@@ -225,7 +225,7 @@ void RoutingSettings::ShowModal()
 
   if (!SaveSettings())
   {
-    ShowMessage("Bad start or finish coords input.");
+    ShowMessage("Coordinate di partenza o arrivo non valide.");
     ShowModal();
     return;
   }

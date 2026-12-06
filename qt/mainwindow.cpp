@@ -1,3 +1,4 @@
+#include "geometry/mercator.hpp"
 #include "qt/mainwindow.hpp"
 #include "qt/about.hpp"
 #include "qt/bookmark_dialog.hpp"
@@ -148,13 +149,13 @@ MainWindow::MainWindow(Framework & framework, std::unique_ptr<ScreenshotParams> 
   setWindowIcon(QIcon(":/ui/logo.png"));
 
 #ifndef OMIM_OS_WINDOWS
-  QMenu * helpMenu = new QMenu(tr("Help"), this);
+  QMenu * helpMenu = new QMenu(tr("Aiuto"), this);
   menuBar()->addMenu(helpMenu);
-  helpMenu->addAction(tr("OpenStreetMap Login"), QKeySequence(Qt::CTRL | Qt::Key_O), this, SLOT(OnLoginMenuItem()));
-  helpMenu->addAction(tr("Upload Edits"), QKeySequence(Qt::CTRL | Qt::Key_U), this, SLOT(OnUploadEditsMenuItem()));
-  helpMenu->addAction(tr("Preferences"), QKeySequence(Qt::CTRL | Qt::Key_P), this, SLOT(OnPreferences()));
-  helpMenu->addAction(tr("About"), QKeySequence(Qt::Key_F1), this, SLOT(OnAbout()));
-  helpMenu->addAction(tr("Exit"), QKeySequence(Qt::CTRL | Qt::Key_Q), this, SLOT(close()));
+  helpMenu->addAction(tr("Accesso a OpenStreetMap"), QKeySequence(Qt::CTRL | Qt::Key_O), this, SLOT(OnLoginMenuItem()));
+  helpMenu->addAction(tr("Carica modifiche"), QKeySequence(Qt::CTRL | Qt::Key_U), this, SLOT(OnUploadEditsMenuItem()));
+  helpMenu->addAction(tr("Preferenze"), QKeySequence(Qt::CTRL | Qt::Key_P), this, SLOT(OnPreferences()));
+  helpMenu->addAction(tr("Informazioni"), QKeySequence(Qt::Key_F1), this, SLOT(OnAbout()));
+  helpMenu->addAction(tr("Esci"), QKeySequence(Qt::CTRL | Qt::Key_Q), this, SLOT(close()));
 #else
   {
     // create items in the system menu
@@ -164,7 +165,7 @@ MainWindow::MainWindow(Framework & framework, std::unique_ptr<ScreenshotParams> 
     item.fMask = MIIM_FTYPE | MIIM_ID | MIIM_STRING;
     item.fType = MFT_STRING;
     item.wID = IDM_PREFERENCES_DIALOG;
-    QByteArray const prefsStr = tr("Preferences...").toLocal8Bit();
+    QByteArray const prefsStr = tr("Preferenze...").toLocal8Bit();
     item.dwTypeData = const_cast<char *>(prefsStr.data());
     item.cch = prefsStr.size();
     ::InsertMenuItemA(menu, ::GetMenuItemCount(menu) - 1, TRUE, &item);
@@ -202,7 +203,7 @@ MainWindow::MainWindow(Framework & framework, std::unique_ptr<ScreenshotParams> 
 
     if (!text.empty())
     {
-      InfoDialog welcomeDlg(QString("Welcome to ") + caption, text.c_str(), this, QStringList(tr("Download Maps")));
+      InfoDialog welcomeDlg(QString("Welcome to ") + caption, text.c_str(), this, QStringList(tr("Scarica mappe")));
       if (welcomeDlg.exec() == QDialog::Rejected)
         bShowUpdateDialog = false;
     }
@@ -250,12 +251,12 @@ void MainWindow::LocationStateModeChanged(location::EMyPositionMode mode)
   {
     m_locationService->Start();
     m_pMyPositionAction->setIcon(QIcon(":/navig64/location-search.png"));
-    m_pMyPositionAction->setToolTip(tr("Looking for position..."));
+    m_pMyPositionAction->setToolTip(tr("Ricerca posizione in corso..."));
     return;
   }
 
   m_pMyPositionAction->setIcon(QIcon(":/navig64/location.png"));
-  m_pMyPositionAction->setToolTip(tr("My Position"));
+  m_pMyPositionAction->setToolTip(tr("La mia posizione"));
 }
 
 void MainWindow::CreateNavigationBar()
@@ -283,27 +284,27 @@ void MainWindow::CreateNavigationBar()
   {
 #ifndef BUILD_DESIGNER
     m_walkingMapMode = new PopupMenuHolder(this);
-    m_walkingMapMode->setDefaultAction(QIcon(":/navig64/mode_walking.png"), tr("Walking"),
+    m_walkingMapMode->setDefaultAction(QIcon(":/navig64/mode_walking.png"), tr("A piedi"),
                                        std::bind(&MainWindow::OnMapModeChange, this, MapMode::Walking));
     pToolBar->addWidget(m_walkingMapMode->create());
     m_walkingMapMode->setMainIcon(QIcon(":/navig64/mode_walking.png"));
 
     m_cyclingMapMode = new PopupMenuHolder(this);
-    m_cyclingMapMode->setDefaultAction(QIcon(":/navig64/mode_cycling.png"), tr("Cycling"),
+    m_cyclingMapMode->setDefaultAction(QIcon(":/navig64/mode_cycling.png"), tr("In bici"),
                                        std::bind(&MainWindow::OnMapModeChange, this, MapMode::Cycling));
     pToolBar->addWidget(m_cyclingMapMode->create());
     m_cyclingMapMode->setMainIcon(QIcon(":/navig64/mode_cycling.png"));
 
     m_drivingMapMode = new PopupMenuHolder(this);
-    m_drivingMapMode->setDefaultAction(QIcon(":/navig64/mode_driving.png"), tr("Driving"),
+    m_drivingMapMode->setDefaultAction(QIcon(":/navig64/mode_driving.png"), tr("In auto"),
                                        std::bind(&MainWindow::OnMapModeChange, this, MapMode::Driving));
     pToolBar->addWidget(m_drivingMapMode->create());
     m_drivingMapMode->setMainIcon(QIcon(":/navig64/mode_driving.png"));
 
     m_publicTransportMapMode = new PopupMenuHolder(this);
-    m_publicTransportMapMode->setDefaultAction(QIcon(":/navig64/mode_public-transport.png"), tr("Public Transport"),
+    m_publicTransportMapMode->setDefaultAction(QIcon(":/navig64/mode_public-transport.png"), tr("Col trasporto pubblico"),
                                                std::bind(&MainWindow::OnMapModeChange, this, MapMode::PublicTransport));
-    m_publicTransportMapMode->addAction(QIcon(":/navig64/mode_options_transitlines.png"), tr("Show Transit Lines"),
+    m_publicTransportMapMode->addAction(QIcon(":/navig64/mode_options_transitlines.png"), tr("Mostra linee di trasporto pubblico"),
                                         std::bind(&MainWindow::OnPublicTransportMapModeOptionChange, this, 0), true);
     m_publicTransportMapMode->setChecked(0, m_pDrawWidget->GetFramework().PublicTransportMapModeHasTransitLines());
     pToolBar->addWidget(m_publicTransportMapMode->create());
@@ -313,15 +314,15 @@ void MainWindow::CreateNavigationBar()
 
     m_layers = new PopupMenuHolder(this);
 
-    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("Outdoor"),
+    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("Escursionismo / Outdoor"),
                         std::bind(&MainWindow::OnLayersOutdoorChange, this, 0), true);
     m_layers->setChecked(0, m_pDrawWidget->GetFramework().HasOutdoorLayer());
 
-    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("ContourLines"),
+    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("Curve di livello"),
                         std::bind(&MainWindow::OnLayersContourLinesChange, this, 0), true);
     m_layers->setChecked(1, m_pDrawWidget->GetFramework().HasContourLinesLayer());
 
-    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("3D buildings"),
+    m_layers->addAction(QIcon(":/navig64/layers.png"), tr("Edifici 3D"),
                         std::bind(&MainWindow::OnLayers3dBuildingsChange, this, 0), true);
     m_layers->setChecked(2, m_pDrawWidget->GetFramework().HasBuildings3d());
 
@@ -332,7 +333,7 @@ void MainWindow::CreateNavigationBar()
 #endif  // NOT BUILD_DESIGNER
 
     pToolBar->addAction(QIcon(":/navig64/bookmark.png"),
-                        tr("Show bookmarks and tracks; use ALT + RMB to add a bookmark"), this,
+                        tr("Mostra segnalibri e tracce; usa ALT + clic destro per aggiungere un segnalibro"), this,
                         SLOT(OnBookmarksAction()));
     pToolBar->addSeparator();
 
@@ -340,31 +341,31 @@ void MainWindow::CreateNavigationBar()
     m_routing = new PopupMenuHolder(this);
 
     // The order should be the same as in "enum class RouteMarkType".
-    m_routing->addAction(QIcon(":/navig64/point-start.png"), tr("Start point"),
+    m_routing->addAction(QIcon(":/navig64/point-start.png"), tr("Punto di partenza"),
                          std::bind(&MainWindow::OnRoutePointSelected, this, RouteMarkType::Start), false);
-    m_routing->addAction(QIcon(":/navig64/point-intermediate.png"), tr("Intermediate point"),
+    m_routing->addAction(QIcon(":/navig64/point-intermediate.png"), tr("Punto intermedio"),
                          std::bind(&MainWindow::OnRoutePointSelected, this, RouteMarkType::Intermediate), false);
-    m_routing->addAction(QIcon(":/navig64/point-finish.png"), tr("Finish point"),
+    m_routing->addAction(QIcon(":/navig64/point-finish.png"), tr("Punto di arrivo"),
                          std::bind(&MainWindow::OnRoutePointSelected, this, RouteMarkType::Finish), false);
 
     QToolButton * toolBtn = m_routing->create();
-    toolBtn->setToolTip(tr("Select mode and use SHIFT + LMB to set point"));
+    toolBtn->setToolTip(tr("Seleziona modalità e usa MAIUSC + clic sinistro per impostare il punto"));
     pToolBar->addWidget(toolBtn);
     m_routing->setCurrent(m_pDrawWidget->GetRoutePointAddMode());
 
     QAction * act =
-        pToolBar->addAction(QIcon(":/navig64/routing.png"), tr("Follow route"), this, SLOT(OnFollowRoute()));
-    act->setToolTip(tr("Build route and use ALT + LMB to emulate current position"));
-    pToolBar->addAction(QIcon(":/navig64/clear-route.png"), tr("Clear route"), this, SLOT(OnClearRoute()));
-    pToolBar->addAction(QIcon(":/navig64/settings-routing.png"), tr("Routing settings"), this,
+        pToolBar->addAction(QIcon(":/navig64/routing.png"), tr("Segui percorso"), this, SLOT(OnFollowRoute()));
+    act->setToolTip(tr("Calcola percorso e usa ALT + clic sinistro per simulare la posizione attuale"));
+    pToolBar->addAction(QIcon(":/navig64/clear-route.png"), tr("Cancella percorso"), this, SLOT(OnClearRoute()));
+    pToolBar->addAction(QIcon(":/navig64/settings-routing.png"), tr("Impostazioni percorso"), this,
                         SLOT(OnRoutingSettings()));
 
     pToolBar->addSeparator();
 
     m_pCreateFeatureAction =
-        pToolBar->addAction(QIcon(":/navig64/select.png"), tr("Create Feature"), this, SLOT(OnCreateFeatureClicked()));
+        pToolBar->addAction(QIcon(":/navig64/select.png"), tr("Crea elemento"), this, SLOT(OnCreateFeatureClicked()));
     m_pCreateFeatureAction->setCheckable(true);
-    m_pCreateFeatureAction->setToolTip(tr("Push to select position, next push to create Feature"));
+    m_pCreateFeatureAction->setToolTip(tr("Premi per selezionare la posizione, premi di nuovo per creare l'elemento"));
     m_pCreateFeatureAction->setShortcut(QKeySequence::New);
 
     pToolBar->addSeparator();
@@ -372,22 +373,22 @@ void MainWindow::CreateNavigationBar()
     m_selection = new PopupMenuHolder(this);
 
     // The order should be the same as in "enum class SelectionMode".
-    m_selection->addAction(QIcon(":/navig64/selectmode.png"), tr("Roads selection mode"),
+    m_selection->addAction(QIcon(":/navig64/selectmode.png"), tr("Modalità selezione strade"),
                            std::bind(&MainWindow::OnSwitchSelectionMode, this, SelectionMode::Features), true);
-    m_selection->addAction(QIcon(":/navig64/city_boundaries.png"), tr("City boundaries selection mode"),
+    m_selection->addAction(QIcon(":/navig64/city_boundaries.png"), tr("Modalità selezione confini comunali"),
                            std::bind(&MainWindow::OnSwitchSelectionMode, this, SelectionMode::CityBoundaries), true);
-    m_selection->addAction(QIcon(":/navig64/city_roads.png"), tr("City roads selection mode"),
+    m_selection->addAction(QIcon(":/navig64/city_roads.png"), tr("Modalità selezione strade urbane"),
                            std::bind(&MainWindow::OnSwitchSelectionMode, this, SelectionMode::CityRoads), true);
-    m_selection->addAction(QIcon(":/navig64/test.png"), tr("Cross MWM segments selection mode"),
+    m_selection->addAction(QIcon(":/navig64/test.png"), tr("Modalità selezione segmenti MWM trasversali"),
                            std::bind(&MainWindow::OnSwitchSelectionMode, this, SelectionMode::CrossMwmSegments), true);
-    m_selection->addAction(QIcon(":/navig64/borders_selection.png"), tr("MWMs borders selection mode"), this,
+    m_selection->addAction(QIcon(":/navig64/borders_selection.png"), tr("Modalità selezione confini MWM"), this,
                            SLOT(OnSwitchMwmsBordersSelectionMode()), true);
 
     toolBtn = m_selection->create();
-    toolBtn->setToolTip(tr("Select mode and use RMB to define selection box"));
+    toolBtn->setToolTip(tr("Seleziona modalità e usa il clic destro per definire il riquadro di selezione"));
     pToolBar->addWidget(toolBtn);
 
-    pToolBar->addAction(QIcon(":/navig64/clear.png"), tr("Clear selection"), this, SLOT(OnClearSelection()));
+    pToolBar->addAction(QIcon(":/navig64/clear.png"), tr("Deseleziona"), this, SLOT(OnClearSelection()));
 
     pToolBar->addSeparator();
 
@@ -395,12 +396,12 @@ void MainWindow::CreateNavigationBar()
 
     // Add search button with "checked" behavior.
     m_pSearchAction =
-        pToolBar->addAction(QIcon(":/navig64/search.png"), tr("Offline Search"), this, SLOT(OnSearchButtonClicked()));
+        pToolBar->addAction(QIcon(":/navig64/search.png"), tr("Ricerca offline"), this, SLOT(OnSearchButtonClicked()));
     m_pSearchAction->setCheckable(true);
     m_pSearchAction->setShortcut(QKeySequence::Find);
 
-    m_rulerAction = pToolBar->addAction(QIcon(":/navig64/ruler.png"), tr("Ruler"), this, SLOT(OnRulerEnabled()));
-    m_rulerAction->setToolTip(tr("Check this button and use ALT + LMB to set points"));
+    m_rulerAction = pToolBar->addAction(QIcon(":/navig64/ruler.png"), tr("Righello"), this, SLOT(OnRulerEnabled()));
+    m_rulerAction->setToolTip(tr("Attiva questo pulsante e usa ALT + clic sinistro per impostare i punti"));
     m_rulerAction->setCheckable(true);
     m_rulerAction->setChecked(false);
 
@@ -409,7 +410,7 @@ void MainWindow::CreateNavigationBar()
     // add my position button with "checked" behavior
 
     m_pMyPositionAction =
-        pToolBar->addAction(QIcon(":/navig64/location.png"), tr("My Position"), this, SLOT(OnMyPosition()));
+        pToolBar->addAction(QIcon(":/navig64/location.png"), tr("La mia posizione"), this, SLOT(OnMyPosition()));
     m_pMyPositionAction->setCheckable(true);
 
 #ifdef BUILD_DESIGNER
@@ -417,40 +418,40 @@ void MainWindow::CreateNavigationBar()
     if (!m_mapcssFilePath.isEmpty())
     {
       m_pBuildStyleAction =
-          pToolBar->addAction(QIcon(":/navig64/run.png"), tr("Build style"), this, SLOT(OnBuildStyle()));
+          pToolBar->addAction(QIcon(":/navig64/run.png"), tr("Genera stile"), this, SLOT(OnBuildStyle()));
       m_pBuildStyleAction->setCheckable(false);
-      m_pBuildStyleAction->setToolTip(tr("Build style"));
+      m_pBuildStyleAction->setToolTip(tr("Genera stile"));
 
-      m_pRecalculateGeomIndex = pToolBar->addAction(QIcon(":/navig64/geom.png"), tr("Recalculate geometry index"), this,
+      m_pRecalculateGeomIndex = pToolBar->addAction(QIcon(":/navig64/geom.png"), tr("Ricalcola indice geometrico"), this,
                                                     SLOT(OnRecalculateGeomIndex()));
       m_pRecalculateGeomIndex->setCheckable(false);
-      m_pRecalculateGeomIndex->setToolTip(tr("Recalculate geometry index"));
+      m_pRecalculateGeomIndex->setToolTip(tr("Ricalcola indice geometrico"));
     }
 
     // Add "Debug style" button
     m_pDrawDebugRectAction =
-        pToolBar->addAction(QIcon(":/navig64/bug.png"), tr("Debug style"), this, SLOT(OnDebugStyle()));
+        pToolBar->addAction(QIcon(":/navig64/bug.png"), tr("Debug stile"), this, SLOT(OnDebugStyle()));
     m_pDrawDebugRectAction->setCheckable(true);
     m_pDrawDebugRectAction->setChecked(false);
-    m_pDrawDebugRectAction->setToolTip(tr("Debug style"));
+    m_pDrawDebugRectAction->setToolTip(tr("Debug stile"));
     m_pDrawWidget->GetFramework().EnableDebugRectRendering(false);
 
     // Add "Get statistics" button
     m_pGetStatisticsAction =
-        pToolBar->addAction(QIcon(":/navig64/chart.png"), tr("Get statistics"), this, SLOT(OnGetStatistics()));
+        pToolBar->addAction(QIcon(":/navig64/chart.png"), tr("Ottieni statistiche"), this, SLOT(OnGetStatistics()));
     m_pGetStatisticsAction->setCheckable(false);
-    m_pGetStatisticsAction->setToolTip(tr("Get statistics"));
+    m_pGetStatisticsAction->setToolTip(tr("Ottieni statistiche"));
 
     // Add "Run tests" button
-    m_pRunTestsAction = pToolBar->addAction(QIcon(":/navig64/test.png"), tr("Run tests"), this, SLOT(OnRunTests()));
+    m_pRunTestsAction = pToolBar->addAction(QIcon(":/navig64/test.png"), tr("Esegui test"), this, SLOT(OnRunTests()));
     m_pRunTestsAction->setCheckable(false);
-    m_pRunTestsAction->setToolTip(tr("Run tests"));
+    m_pRunTestsAction->setToolTip(tr("Esegui test"));
 
     // Add "Build phone package" button
-    m_pBuildPhonePackAction = pToolBar->addAction(QIcon(":/navig64/phonepack.png"), tr("Build phone package"), this,
+    m_pBuildPhonePackAction = pToolBar->addAction(QIcon(":/navig64/phonepack.png"), tr("Crea pacchetto telefono"), this,
                                                   SLOT(OnBuildPhonePackage()));
     m_pBuildPhonePackAction->setCheckable(false);
-    m_pBuildPhonePackAction->setToolTip(tr("Build phone package"));
+    m_pBuildPhonePackAction->setToolTip(tr("Crea pacchetto telefono"));
 #endif  // BUILD_DESIGNER
   }
 
@@ -459,7 +460,7 @@ void MainWindow::CreateNavigationBar()
 
 #ifndef NO_DOWNLOADER
   pToolBar->addSeparator();
-  pToolBar->addAction(QIcon(":/navig64/download.png"), tr("Download Maps"), this, SLOT(ShowUpdateDialog()));
+  pToolBar->addAction(QIcon(":/navig64/download.png"), tr("Scarica mappe"), this, SLOT(ShowUpdateDialog()));
 #endif  // NO_DOWNLOADER
 
   if (m_screenshotMode)
@@ -585,7 +586,14 @@ void MainWindow::OnLocationError(location::TLocationError errorCode)
 
 void MainWindow::OnLocationUpdated(location::GpsInfo const & info)
 {
-  m_pDrawWidget->GetFramework().OnLocationUpdate(info);
+  static bool s_centeredOnStart = false;
+  auto & fw = m_pDrawWidget->GetFramework();
+  fw.OnLocationUpdate(info);
+  if (!s_centeredOnStart && info.m_horizontalAccuracy > 0.0)
+  {
+    s_centeredOnStart = true;
+    fw.SetViewportCenter(mercator::FromLatLon(info.m_latitude, info.m_longitude), 15, false);
+  }
 }
 
 void MainWindow::OnMyPosition()

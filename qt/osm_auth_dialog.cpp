@@ -28,7 +28,7 @@ OsmAuthDialog::OsmAuthDialog(QWidget * parent)
   QVBoxLayout * vLayout = new QVBoxLayout(parent);
 
   QHBoxLayout * loginRow = new QHBoxLayout();
-  loginRow->addWidget(new QLabel(tr("Username/email:")));
+  loginRow->addWidget(new QLabel(tr("Nome utente/email:")));
   QLineEdit * loginLineEdit = new QLineEdit();
   loginLineEdit->setObjectName("login");
   if (!isLoginDialog)
@@ -48,12 +48,12 @@ OsmAuthDialog::OsmAuthDialog(QWidget * parent)
   passwordRow->addWidget(passwordLineEdit);
   vLayout->addLayout(passwordRow);
 
-  QPushButton * actionButton = new QPushButton(isLoginDialog ? tr("Login") : tr("Logout"));
+  QPushButton * actionButton = new QPushButton(isLoginDialog ? tr("Accedi") : tr("Esci"));
   actionButton->setObjectName("button");
   actionButton->setDefault(true);
   connect(actionButton, &QAbstractButton::clicked, this, &OsmAuthDialog::OnAction);
 
-  QPushButton * closeButton = new QPushButton(tr("Close"));
+  QPushButton * closeButton = new QPushButton(tr("Chiudi"));
   connect(closeButton, &QAbstractButton::clicked, this, &QWidget::close);
 
   QHBoxLayout * buttonsLayout = new QHBoxLayout();
@@ -75,21 +75,21 @@ void SwitchToLogin(QDialog * dlg)
 {
   dlg->findChild<QLineEdit *>("login")->setEnabled(true);
   dlg->findChild<QLineEdit *>("password")->setEnabled(true);
-  dlg->findChild<QPushButton *>("button")->setText(dlg->tr("Login"));
+  dlg->findChild<QPushButton *>("button")->setText(dlg->tr("Accedi"));
 }
 
 void SwitchToLogout(QDialog * dlg)
 {
   dlg->findChild<QLineEdit *>("login")->setEnabled(false);
   dlg->findChild<QLineEdit *>("password")->setEnabled(false);
-  dlg->findChild<QPushButton *>("button")->setText(dlg->tr("Logout"));
+  dlg->findChild<QPushButton *>("button")->setText(dlg->tr("Esci"));
   dlg->setWindowTitle(dlg->tr(kLoginDialogTitle));
 }
 
 void OsmAuthDialog::OnAction()
 {
   auto actionButton = findChild<QPushButton *>("button");
-  bool const isLoginDialog = actionButton->text() == tr("Login");
+  bool const isLoginDialog = actionButton->text() == tr("Accedi");
   if (!isLoginDialog)
   {
     settings::Set(kOauthTokenSetting, std::string());
@@ -102,7 +102,7 @@ void OsmAuthDialog::OnAction()
 
   if (login.empty())
   {
-    setWindowTitle("Please enter Login");
+    setWindowTitle("Inserisci nome utente");
     return;
   }
 
@@ -110,7 +110,7 @@ void OsmAuthDialog::OnAction()
 
   if (password.empty())
   {
-    setWindowTitle("Please enter Password");
+    setWindowTitle("Inserisci password");
     return;
   }
 
@@ -134,7 +134,7 @@ void OsmAuthDialog::OnAction()
         runOnMainThread = [this]() { SwitchToLogout(this); };
       }
       else
-        runOnMainThread = [this]() { setWindowTitle("Auth failed: invalid login or password"); };
+        runOnMainThread = [this]() { setWindowTitle("Autenticazione non riuscita: credenziali non valide"); };
     }
     catch (std::exception const & ex)
     {

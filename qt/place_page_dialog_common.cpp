@@ -20,32 +20,32 @@ void addCommonButtons(QDialog * this_, QDialogButtonBox * dbb, bool shouldShowEd
 {
   dbb->setCenterButtons(true);
 
-  QPushButton * fromButton = new QPushButton("Route From");
+  QPushButton * fromButton = new QPushButton("Parti da qui");
   fromButton->setIcon(QIcon(":/navig64/point-start.png"));
   fromButton->setAutoDefault(false);
   this_->connect(fromButton, &QAbstractButton::clicked, this_, [this_] { this_->done(RouteFrom); });
   dbb->addButton(fromButton, QDialogButtonBox::ActionRole);
 
-  QPushButton * addStopButton = new QPushButton("Add Stop");
+  QPushButton * addStopButton = new QPushButton("Aggiungi tappa");
   addStopButton->setIcon(QIcon(":/navig64/point-intermediate.png"));
   addStopButton->setAutoDefault(false);
   this_->connect(addStopButton, &QAbstractButton::clicked, this_, [this_] { this_->done(AddStop); });
   dbb->addButton(addStopButton, QDialogButtonBox::ActionRole);
 
-  QPushButton * routeToButton = new QPushButton("Route To");
+  QPushButton * routeToButton = new QPushButton("Naviga verso");
   routeToButton->setIcon(QIcon(":/navig64/point-finish.png"));
   routeToButton->setAutoDefault(false);
   this_->connect(routeToButton, &QAbstractButton::clicked, this_, [this_] { this_->done(RouteTo); });
   dbb->addButton(routeToButton, QDialogButtonBox::ActionRole);
 
-  QPushButton * closeButton = new QPushButton("Close");
+  QPushButton * closeButton = new QPushButton("Chiudi");
   closeButton->setDefault(true);
   this_->connect(closeButton, &QAbstractButton::clicked, this_, [this_] { this_->done(place_page_dialog::Close); });
   dbb->addButton(closeButton, QDialogButtonBox::RejectRole);
 
   if (shouldShowEditPlace)
   {
-    QPushButton * editButton = new QPushButton("Edit Place");
+    QPushButton * editButton = new QPushButton("Modifica luogo");
     this_->connect(editButton, &QAbstractButton::clicked, this_,
                    [this_] { this_->done(place_page_dialog::EditPlace); });
     dbb->addButton(editButton, QDialogButtonBox::AcceptRole);

@@ -26,23 +26,23 @@ BookmarkDialog::BookmarkDialog(QWidget * parent, Framework & framework)
 {
   setWindowModality(Qt::WindowModal);
 
-  QPushButton * closeButton = new QPushButton(tr("Close"), this);
+  QPushButton * closeButton = new QPushButton(tr("Chiudi"), this);
   closeButton->setDefault(true);
   connect(closeButton, &QAbstractButton::clicked, this, &BookmarkDialog::OnCloseClick);
 
-  QPushButton * deleteButton = new QPushButton(tr("Delete"), this);
+  QPushButton * deleteButton = new QPushButton(tr("Elimina"), this);
   connect(deleteButton, &QAbstractButton::clicked, this, &BookmarkDialog::OnDeleteClick);
 
-  QPushButton * importButton = new QPushButton(tr("Import KML, KMZ, GPX"), this);
+  QPushButton * importButton = new QPushButton(tr("Importa KML, KMZ, GPX"), this);
   connect(importButton, &QAbstractButton::clicked, this, &BookmarkDialog::OnImportClick);
 
-  QPushButton * exportButton = new QPushButton(tr("Export KMZ"), this);
+  QPushButton * exportButton = new QPushButton(tr("Esporta KMZ"), this);
   connect(exportButton, &QAbstractButton::clicked, this, &BookmarkDialog::OnExportClick);
 
   m_tree = new QTreeWidget(this);
   m_tree->setColumnCount(2);
   QStringList columnLabels;
-  columnLabels << tr("Bookmarks and tracks") << "";
+  columnLabels << tr("Segnalibri e tracce") << "";
   m_tree->setHeaderLabels(columnLabels);
   m_tree->setSelectionBehavior(QAbstractItemView::SelectionBehavior::SelectItems);
   connect(m_tree, &QTreeWidget::itemClicked, this, &BookmarkDialog::OnItemClick);
@@ -59,7 +59,7 @@ BookmarkDialog::BookmarkDialog(QWidget * parent, Framework & framework)
   verticalLayout->addLayout(horizontalLayout);
   setLayout(verticalLayout);
 
-  setWindowTitle(tr("Bookmarks and tracks"));
+  setWindowTitle(tr("Segnalibri e tracce"));
   resize(700, 600);
 
   BookmarkManager::AsyncLoadingCallbacks callbacks;
@@ -127,7 +127,7 @@ void BookmarkDialog::OnCloseClick()
 
 void BookmarkDialog::OnImportClick()
 {
-  auto const files = QFileDialog::getOpenFileNames(this /* parent */, tr("Open KML, KMZ, GPX..."), QString() /* dir */,
+  auto const files = QFileDialog::getOpenFileNames(this /* parent */, tr("Apri KML, KMZ, GPX..."), QString() /* dir */,
                                                    "KML, KMZ, GPX files (*.kml *.KML *.kmz *.KMZ, *.gpx *.GPX)");
 
   for (auto const & name : files)
@@ -147,7 +147,7 @@ void BookmarkDialog::OnExportClick()
   {
     QMessageBox ask(this);
     ask.setIcon(QMessageBox::Information);
-    ask.setText(tr("Select one of the bookmark categories to export."));
+    ask.setText(tr("Seleziona una categoria di segnalibri da esportare."));
     ask.addButton(tr("OK"), QMessageBox::NoRole);
     ask.exec();
     return;
@@ -158,14 +158,14 @@ void BookmarkDialog::OnExportClick()
   {
     QMessageBox ask(this);
     ask.setIcon(QMessageBox::Warning);
-    ask.setText(tr("Selected item is not a bookmark category."));
+    ask.setText(tr("L'elemento selezionato non è una categoria di segnalibri."));
     ask.addButton(tr("OK"), QMessageBox::NoRole);
     ask.exec();
     return;
   }
 
   auto const name =
-      QFileDialog::getSaveFileName(this /* parent */, tr("Export KMZ..."), QString() /* dir */, "KMZ files (*.kmz)");
+      QFileDialog::getSaveFileName(this /* parent */, tr("Esporta KMZ..."), QString() /* dir */, "KMZ files (*.kmz)");
   if (name.isEmpty())
     return;
 
@@ -178,7 +178,7 @@ void BookmarkDialog::OnExportClick()
 
       QMessageBox ask(this);
       ask.setIcon(QMessageBox::Information);
-      ask.setText(tr("Bookmarks successfully exported."));
+      ask.setText(tr("Segnalibri esportati correttamente."));
       ask.addButton(tr("OK"), QMessageBox::NoRole);
       ask.exec();
     }
@@ -186,7 +186,7 @@ void BookmarkDialog::OnExportClick()
     {
       QMessageBox ask(this);
       ask.setIcon(QMessageBox::Critical);
-      ask.setText(tr("Could not export bookmarks: ") + result.m_errorString.c_str());
+      ask.setText(tr("Impossibile esportare i segnalibri: ") + result.m_errorString.c_str());
       ask.addButton(tr("OK"), QMessageBox::NoRole);
       ask.exec();
     }
@@ -205,7 +205,7 @@ void BookmarkDialog::OnDeleteClick()
       {
         QMessageBox ask(this);
         ask.setIcon(QMessageBox::Information);
-        ask.setText(tr("Could not delete the last category."));
+        ask.setText(tr("Impossibile eliminare l'ultima categoria."));
         ask.addButton(tr("OK"), QMessageBox::NoRole);
         ask.exec();
       }
@@ -236,7 +236,7 @@ void BookmarkDialog::OnDeleteClick()
 
   QMessageBox ask(this);
   ask.setIcon(QMessageBox::Warning);
-  ask.setText(tr("Select category, bookmark or track to delete."));
+  ask.setText(tr("Seleziona una categoria, un segnalibro o una traccia da eliminare."));
   ask.addButton(tr("OK"), QMessageBox::NoRole);
   ask.exec();
 }
@@ -244,7 +244,7 @@ void BookmarkDialog::OnDeleteClick()
 QTreeWidgetItem * BookmarkDialog::CreateTreeItem(std::string const & title, QTreeWidgetItem * parent)
 {
   QStringList labels;
-  labels << QString::fromStdString(title) << tr(parent != nullptr ? "Show on the map" : "");
+  labels << QString::fromStdString(title) << tr(parent != nullptr ? "Mostra sulla mappa" : "");
 
   QTreeWidgetItem * item = new QTreeWidgetItem(labels);
   if (parent)
@@ -261,7 +261,7 @@ void BookmarkDialog::FillTree()
   m_bookmarks.clear();
   m_tracks.clear();
 
-  auto categoriesItem = CreateTreeItem("Categories", nullptr);
+  auto categoriesItem = CreateTreeItem("Categorie", nullptr);
 
   auto const & bm = m_framework.GetBookmarkManager();
 
@@ -290,7 +290,7 @@ void BookmarkDialog::FillTree()
         auto const track = bm.GetTrack(trackId);
         auto name = track->GetName();
         if (name.empty())
-          name = "No name";
+          name = "Senza nome";
         auto trackItem = CreateTreeItem(name + " (Track)", categoryItem);
         trackItem->setForeground(0, Qt::darkGreen);
         m_tracks[trackItem] = trackId;
@@ -299,7 +299,7 @@ void BookmarkDialog::FillTree()
   }
   else
   {
-    CreateTreeItem("Loading in progress...", categoriesItem);
+    CreateTreeItem("Caricamento in corso...", categoriesItem);
   }
 
   m_tree->addTopLevelItem(categoriesItem);
